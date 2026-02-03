@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface RoleSelectorProps {
@@ -12,6 +13,8 @@ interface RoleSelectorProps {
   setDoctorLanguage?: (lang: string) => void;
   setPatientLanguage?: (lang: string) => void;
   conversationId?: string | null;
+  onGenerateSummary?: () => Promise<void>;
+  isSummaryLoading?: boolean;
 }
 
 export function RoleSelector({
@@ -24,6 +27,8 @@ export function RoleSelector({
   setDoctorLanguage,
   setPatientLanguage,
   conversationId,
+  onGenerateSummary,
+  isSummaryLoading = false,
 }: RoleSelectorProps) {
   const languages = [
     { code: "en", label: "English" },
@@ -55,7 +60,7 @@ export function RoleSelector({
   }
   return (
     <div className="border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
         <div className="flex gap-2">
           <Button
             type="button"
@@ -119,9 +124,22 @@ export function RoleSelector({
           </select>
         </div>
 
-        <span className="text-xs text-slate-500">
-          Current: {currentRole} ({currentLanguage.toUpperCase()})
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-slate-500">
+            Current: {currentRole} ({currentLanguage.toUpperCase()})
+          </span>
+          {onGenerateSummary && (
+            <Button
+              type="button"
+              onClick={onGenerateSummary}
+              disabled={isSummaryLoading}
+              className="gap-2"
+            >
+              {isSummaryLoading && <Loader2 className="size-4 animate-spin" />}
+              {isSummaryLoading ? "Generating..." : "Generate Summary"}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

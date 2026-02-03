@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   useCreateConversation,
   useCreateMessage,
@@ -91,30 +89,19 @@ export default function ChatPage() {
         setDoctorLanguage={setDoctorLanguage}
         setPatientLanguage={setPatientLanguage}
         conversationId={conversationId}
+        onGenerateSummary={async () => {
+          if (!conversationId) return;
+          try {
+            const res = await summaryMutation.mutateAsync(conversationId);
+            setSummaryData(res);
+            setSummaryOpen(true);
+          } catch (err) {
+            // eslint-disable-next-line no-console
+            console.error("Summary generation failed", err);
+          }
+        }}
+        isSummaryLoading={summaryMutation.isPending}
       />
-
-      <div className="absolute right-4 top-4">
-        <Button
-          onClick={async () => {
-            if (!conversationId) return;
-            try {
-              const res = await summaryMutation.mutateAsync(conversationId);
-              setSummaryData(res);
-              setSummaryOpen(true);
-            } catch (err) {
-              // eslint-disable-next-line no-console
-              console.error("Summary generation failed", err);
-            }
-          }}
-          disabled={summaryMutation.isPending}
-          className="gap-2"
-        >
-          {summaryMutation.isPending && (
-            <Loader2 className="size-4 animate-spin" />
-          )}
-          {summaryMutation.isPending ? "Generating..." : "Generate Summary"}
-        </Button>
-      </div>
 
       <MessageList
         messages={messages}
